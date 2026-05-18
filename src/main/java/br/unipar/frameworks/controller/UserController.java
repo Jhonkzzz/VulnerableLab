@@ -1,44 +1,39 @@
-package br.unipar.frameworks.controller;
+package com.exemplo.vulnerablelab.controller;
 
-import br.unipar.frameworks.model.User;
-import br.unipar.frameworks.repository.UserRepository;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
+import com.exemplo.vulnerablelab.dto.UserRequestDTO;
+import com.exemplo.vulnerablelab.dto.UserResponseDTO;
+import com.exemplo.vulnerablelab.model.User;
+import com.exemplo.vulnerablelab.service.UserService;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
 @RestController
-@RequestMapping("/api/users")
+@RequestMapping("/api/auth")
 public class UserController {
 
-    private final UserRepository userRepository;
+    @Autowired
+    private UserService userService;
 
-    @PersistenceContext
-    private EntityManager entityManager;
+    @PostMapping("/cadastro")
+    public ResponseEntity<UserResponseDTO> cadastrar(@Valid @RequestBody UserRequestDTO dto) {
+        // Converte o DTO recebido para a Entidade interna
+        User novoUsuario = new User();
+        novoUsuario.setNome(dto.getNome());
+        novoUsuario.setEmail(dto.getEmail());
+        novoUsuario.setSenha(dto.getSenha());
 
-    public UserController(UserRepository userRepository) {
-        this.userRepository = userRepository;
-    }
+        // Salva com a senha criptografada via Service
+        User usuarioSalvo = userService.cadastrarUsuario(novoUsuario);
 
-    @GetMapping
-    public List<User> listUsers() {
-        return userRepository.findAll();
-    }
+        // Transforma o resultado no DTO de resposta limpo (Sem Senha)
+        UserResponseDTO resposta = new UserResponseDTO(
+            usuarioSalvo.getId(), 
+            usuarioSalvo.getNome(), 
+            usuarioSalvo.getEmail()
+        );
 
-    @GetMapping("/{id}")
-    public User getUser(@PathVariable Long id) {
-        return userRepository.findById(id).orElseThrow();
-    }
-
-    @GetMapping("/search-safe")
-    public List<User> safeSearch(@RequestParam String term) {
-        return userRepository.safeSearchByName(term);
-    }
-
-    @GetMapping("/search-unsafe")
-    public List<User> unsafeSearch(@RequestParam String term) {
-        String jpql = "select u from User u where lower(u.name) like lower('%" + term + "%')";
-        return entityManager.createQuery(jpql, User.class).getResultList();
+        return ResponseEntity.ok(resposta);
     }
 }
