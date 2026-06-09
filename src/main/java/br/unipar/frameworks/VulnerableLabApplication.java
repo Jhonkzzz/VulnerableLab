@@ -24,19 +24,58 @@ public class VulnerableLabApplication {
     CommandLineRunner seedData(UserRepository userRepository,
                                ProductRepository productRepository,
                                CommentRepository commentRepository) {
+
         return args -> {
-            User admin = new User(null, "Admin", "admin@lab.local", "admin123", "ADMIN");
-            User student = new User(null, "Aluno", "aluno@lab.local", "aluno123", "USER");
+
+            User admin = new User(
+                    "Admin",
+                    "admin@lab.local",
+                    "admin123",
+                    "ADMIN"
+            );
+
+            User student = new User(
+                    "Aluno",
+                    "aluno@lab.local",
+                    "aluno123",
+                    "USER"
+            );
+
             userRepository.save(admin);
             userRepository.save(student);
 
-            Product p1 = new Product(null, "Notebook", "Notebook para testes em laboratório", new BigDecimal("3500.00"));
-            Product p2 = new Product(null, "Mouse", "Mouse USB", new BigDecimal("50.00"));
+            Product p1 = new Product(
+                    null,
+                    "Notebook",
+                    "Notebook para testes em laboratório",
+                    new BigDecimal("3500.00")
+            );
+
+            Product p2 = new Product(
+                    null,
+                    "Mouse",
+                    "Mouse USB",
+                    new BigDecimal("50.00")
+            );
+
             productRepository.save(p1);
             productRepository.save(p2);
 
-            commentRepository.save(new Comment(null, "Produto interessante", p1));
-            commentRepository.save(new Comment(null, "Comentário inicial do laboratório", p2));
+            commentRepository.save(
+                    new Comment(
+                            null,
+                            "Produto interessante",
+                            p1
+                    )
+            );
+
+            commentRepository.save(
+                    new Comment(
+                            null,
+                            "Comentário inicial do laboratório",
+                            p2
+                    )
+            );
         };
     }
 }
